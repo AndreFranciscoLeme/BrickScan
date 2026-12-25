@@ -440,6 +440,41 @@ class MainActivity : AppCompatActivity() {
         backupRow.addView(btnImport)
         listContainer.addView(backupRow)
 
+        val extraRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, (8 * density).toInt(), 0, 0)
+        }
+        val btnAddManual = MaterialButton(this).apply {
+            text = "+ Manual"
+            textSize = 12f
+            isAllCaps = false
+            cornerRadius = (12 * density).toInt()
+            backgroundTintList = ColorStateList.valueOf(rowBg)
+            setTextColor(rowTxt)
+            strokeColor = ColorStateList.valueOf(rowBorder)
+            strokeWidth = (1 * density).toInt()
+            layoutParams = LinearLayout.LayoutParams(0, (40 * density).toInt(), 1f).apply {
+                marginEnd = (6 * density).toInt()
+            }
+            setOnClickListener { showManualAddDialog() }
+        }
+        val btnFindSets = MaterialButton(this).apply {
+            text = "Buscar sets"
+            textSize = 12f
+            isAllCaps = false
+            cornerRadius = (12 * density).toInt()
+            backgroundTintList = ColorStateList.valueOf(accentCol)
+            setTextColor(Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(0, (40 * density).toInt(), 1f).apply {
+                marginStart = (6 * density).toInt()
+            }
+            setOnClickListener { openSetsSearch() }
+        }
+        extraRow.addView(btnAddManual)
+        extraRow.addView(btnFindSets)
+        listContainer.addView(extraRow)
+
         val btnReset = MaterialButton(this).apply {
             text = "Zerar inventário"
             textSize = 12f
@@ -481,6 +516,63 @@ class MainActivity : AppCompatActivity() {
             setTextColor(rowSub)
             setPadding(0, (18 * density).toInt(), 0, (16 * density).toInt())
         })
+    }
+
+    private fun showManualAddDialog() {
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 24, 48, 12)
+        }
+        val etId = android.widget.EditText(this).apply {
+            hint = "Código da peça (ex: 3001)"
+        }
+        val etName = android.widget.EditText(this).apply {
+            hint = "Nome (ex: Brick 2x4)"
+        }
+        val etQty = android.widget.EditText(this).apply {
+            hint = "Quantidade (padrão: 1)"
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+        }
+        layout.addView(etId)
+        layout.addView(etName)
+        layout.addView(etQty)
+
+        AlertDialog.Builder(this)
+            .setTitle("Adicionar peça manual")
+            .setView(layout)
+            .setPositiveButton("Salvar") { _, _ ->
+                val id = etId.text.toString().trim()
+                val name = etName.text.toString().trim().ifEmpty { "Peça $id" }
+                val qty = etQty.text.toString().trim().toIntOrNull()?.coerceAtLeast(1) ?: 1
+                if (id.isNotEmpty()) {
+                    items = BrickStore.addOrIncrement(
+                        this,
+                        BrickItem(
+                            id = id,
+                            name = name,
+                            type = "part",
+                            category = "Manual",
+                            quantity = qty,
+                            addedAt = System.currentTimeMillis(),
+                            externalUrl = "https://rebrickable.com/parts/$id/"
+                        )
+                    )
+                    refreshUi()
+                    Toast.makeText(this, "+$qty $name adicionada!", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun openSetsSearch() {
+        val topPart = items.maxByOrNull { it.quantity }
+        val url = if (topPart != null) {
+            "https://rebrickable.com/parts/${topPart.id}/"
+        } else {
+            "https://rebrickable.com/sets/"
+        }
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     }
 
     private fun checkForUpdate() {
