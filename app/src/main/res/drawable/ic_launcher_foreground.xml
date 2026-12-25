@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Clean white LEGO brick icon -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,39 L46,39 L46,45 L34,45 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M62,39 L74,39 L74,45 L62,45 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M28,45 C25.8,45 24,46.8 24,49 L24,69 C24,71.2 25.8,73 28,73 L80,73 C82.2,73 84,71.2 84,69 L84,49 C84,46.8 82.2,45 80,45 Z" />
+    <path
+        android:fillColor="#D4A037"
+        android:fillAlpha="0.22"
+        android:pathData="M28,63 L80,63 L80,69 L28,69 Z" />
+</vector>
